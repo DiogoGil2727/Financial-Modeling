@@ -17,7 +17,7 @@ import yfinance as yf
 START = "2010-06-01"
 END = "2026-11-01"  # exclusive
 
-REIT_TICKER = "O"  # change here (and in the notebook) if the group changes the REIT
+REIT_TICKER = "PLD"  # Prologis (group decision); must match the notebook
 
 USD_ASSETS = [REIT_TICKER, "DBC"]
 EUR_ASSETS = ["EUNK.DE", "SXR8.DE", "EUNM.DE", "EXHD.DE"]

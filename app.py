@@ -61,6 +61,7 @@ MIN_MONTHS = 36  # shortest sample the user can choose
 
 # Add the public links after publishing (they are then shown in the app)
 GITHUB_URL = "https://github.com/DiogoGil2727/Financial-Modeling"
+APP_URL = "https://financial-modeling-nova-sbe.streamlit.app"
 
 BUND_URL = (
     "https://api.statistiken.bundesbank.de/rest/data/"
@@ -652,6 +653,12 @@ def main():
     with performance:
         st.subheader("Growth of 1 EUR")
         st.altair_chart(line_chart(wealth, "Value", ".2f"), width="stretch")
+        st.caption(
+            "All series start at 1. Your sidebar choices apply to **Your portfolio** only: the "
+            "proposed strategy and the 70/30 benchmark (70% MSCI World, 30% German government "
+            f"bonds) always rebalance in December with {COST_BPS_BASE} bps costs, so they stay "
+            "fixed reference points. Returns are net of transaction costs and ETF fees."
+        )
         st.subheader("Calendar-year returns")
         yearly = pd.DataFrame({n: calendar_returns(r) for n, r in series.items()})
         st.altair_chart(calendar_chart(yearly), width="stretch")
@@ -730,6 +737,10 @@ def main():
   returns ({BENCHMARK}); t-statistics use Newey-West errors with {NW_LAGS} lags.
 - **70/30 benchmark:** 70% MSCI World and 30% German government bonds, rebalanced
   every December with {COST_BPS_BASE} bps costs.
+- **Sample period:** January 2011 to October 2026. The portfolio is formed at the end of
+  December 2010 because Yahoo Finance prices of SXR8.DE in 2010 contain errors (for example
+  −20.2% in November 2010, when the S&P 500 in euros rose about 5%); the notebook documents
+  this check.
 - **Sample choice:** a later first year starts a new portfolio at the target weights.
 """
         )
@@ -739,7 +750,7 @@ def main():
             "Proposed weight": [f"{w:.0%}" for w in TARGET_WEIGHTS.values()],
         }).set_index("Asset"))
         if GITHUB_URL:
-            st.markdown(f"[Source code on GitHub]({GITHUB_URL})")
+            st.markdown(f"[Source code on GitHub]({GITHUB_URL}) · [Live app]({APP_URL})")
 
     st.caption("Academic project (2270 Financial Modeling). Not investment advice.")
 

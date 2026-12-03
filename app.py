@@ -19,7 +19,7 @@ import yfinance as yf
 # SETTINGS (must match the notebook)
 # ============================================================
 
-START = "2010-06-01"
+START = "2010-12-01"
 END = "2026-11-01"  # exclusive
 
 REIT_TICKER = "PLD"  # Prologis (group decision)

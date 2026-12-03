@@ -60,7 +60,7 @@ NW_LAGS = 6
 MIN_MONTHS = 36  # shortest sample the user can choose
 
 # Add the public links after publishing (they are then shown in the app)
-GITHUB_URL = ""
+GITHUB_URL = "https://github.com/DiogoGil2727/Financial-Modeling"
 
 BUND_URL = (
     "https://api.statistiken.bundesbank.de/rest/data/"

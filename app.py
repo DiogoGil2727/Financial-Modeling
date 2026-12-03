@@ -126,7 +126,15 @@ def load_data():
     returns = prices_common.pct_change(fill_method=None).dropna()
 
     # Risk-free rate (Bundesbank), lagged one month
-    bund = pd.read_csv(BUND_URL)
+    bund = None
+    for attempt in range(3):
+        try:
+            bund = pd.read_csv(BUND_URL)
+            break
+        except Exception:
+            if attempt == 2:
+                raise
+            time.sleep(2 ** (attempt + 1))
     date_col = "Unnamed: 0"
     bund[date_col] = pd.to_datetime(bund[date_col], format="mixed",
                                     errors="coerce")
@@ -414,7 +422,8 @@ def interpret(own, bench, name):
     """Plain-language reading of every measure, for the chosen portfolio."""
     def compare(row, higher="higher than", lower="lower than"):
         a, b = own[row], bench[row]
-        if abs(a - b) < 5e-5:
+        shown = 4 if row != "Sharpe ratio" else 2   # decimals as displayed (percent rows: 2 dp of %)
+        if round(a, shown) == round(b, shown):
             return "in line with"
         return higher if a > b else lower
 
@@ -624,9 +633,10 @@ def main():
         {n: cumulative_index(r, start_date) for n, r in series.items()}
     )
 
+    sample_note = "" if year <= first_year else f", sample from {year}"
     st.write(f"**Sample:** {returns.index[0]:%b %Y} to {returns.index[-1]:%b %Y} "
              f"({len(returns)} monthly returns). Showing: **{main_name}**"
-             + (" (your assumptions)." if changed else " (base case)."))
+             + (f" (your assumptions{sample_note})." if changed else f" (base case{sample_note})."))
 
     # Headline numbers, compared with the MSCI World
     own, bench = table[main_name], table["MSCI World"]
@@ -638,6 +648,8 @@ def main():
     ]
     for column, (label, row, is_pct, colour) in zip(st.columns(4), headline):
         diff = own[row] - bench[row]
+        diff = round(diff * 100, 2) / 100 if is_pct else round(diff, 2)
+        diff = 0.0 if diff == 0 else diff  # avoid "-0.00"
         column.metric(
             label,
             format_value(row, own[row]),
@@ -654,10 +666,11 @@ def main():
         st.subheader("Growth of 1 EUR")
         st.altair_chart(line_chart(wealth, "Value", ".2f"), width="stretch")
         st.caption(
-            "All series start at 1. Your sidebar choices apply to **Your portfolio** only: the "
-            "proposed strategy and the 70/30 benchmark (70% MSCI World, 30% German government "
-            f"bonds) always rebalance in December with {COST_BPS_BASE} bps costs, so they stay "
-            "fixed reference points. Returns are net of transaction costs and ETF fees."
+            "All series start at 1. The weights, rebalancing and cost in the sidebar apply only "
+            "to **Your portfolio**; the proposed strategy and the 70/30 benchmark (70% MSCI World, "
+            f"30% German government bonds) always rebalance in December with {COST_BPS_BASE} bps "
+            "costs. The first year of the sample applies to every series. All returns are net of "
+            "ETF fees; the portfolios are also net of transaction costs."
         )
         st.subheader("Calendar-year returns")
         yearly = pd.DataFrame({n: calendar_returns(r) for n, r in series.items()})
@@ -709,13 +722,17 @@ def main():
         st.subheader("Sensitivity to transaction costs")
         rows = {}
         for bps in sorted(set(COST_SCENARIOS_BPS + [cost_bps])):
-            run = build_backtests(returns, rf, start_date, user_weights, month, bps)["user"]
+            cols = USD_ASSETS + EUR_ASSETS
+            run = run_backtest(returns[cols], pd.Series(user_weights, dtype=float)[cols], month, bps,
+                               INCLUDE_INITIAL_COST, returns[BENCHMARK], rf, start_date)
             net = run["results"]["Net_Return"]
             rows[f"{bps} bps"] = {
                 "CAGR": f"{(1 + net).prod() ** (12 / len(net)) - 1:.3%}",
                 "Value of 1 EUR at the end": f"{(1 + net).prod():.4f}",
             }
         st.dataframe(pd.DataFrame(rows).T, width="stretch")
+        if month == NO_REBALANCING:
+            st.caption("No rebalancing, so no trades and no transaction costs: all rows are equal.")
 
         st.download_button(
             "Download the monthly results (CSV)",
@@ -737,7 +754,7 @@ def main():
   returns ({BENCHMARK}); t-statistics use Newey-West errors with {NW_LAGS} lags.
 - **70/30 benchmark:** 70% MSCI World and 30% German government bonds, rebalanced
   every December with {COST_BPS_BASE} bps costs.
-- **Sample period:** January 2011 to October 2026. The portfolio is formed at the end of
+- **Full sample:** January 2011 to October 2026. The portfolio is formed at the end of
   December 2010 because Yahoo Finance prices of SXR8.DE in 2010 contain errors (for example
   −20.2% in November 2010, when the S&P 500 in euros rose about 5%); the notebook documents
   this check.

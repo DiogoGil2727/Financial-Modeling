@@ -1,4 +1,6 @@
-streamlit
-yfinance
-pandas
-numpy
+streamlit>=1.52,<2
+yfinance>=1.0,<2
+pandas>=2.2,<3
+numpy>=1.26,<3
+statsmodels>=0.14.4,<1
+altair>=5.2,<7

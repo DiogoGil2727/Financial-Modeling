@@ -34,8 +34,8 @@ government bonds mix. Sample: January 2011 to October 2026 (monthly returns in E
 ## What the app shows
 
 Growth of €1 (all series start at 1), calendar-year returns, a table of performance measures
-(annualized average return, CAGR, volatility, Sharpe ratio, alpha with Newey–West t-statistic,
-beta (not annualized), R², tracking error, information ratio, maximum drawdown) with a plain-language
+(annualised average return, CAGR, volatility, Sharpe ratio, alpha with Newey–West t-statistic,
+beta (not annualised), R², tracking error, information ratio, maximum drawdown) with a plain-language
 interpretation, drawdowns, weights held each month, turnover and a transaction-cost sensitivity
 table. Results can be downloaded as CSV.
 

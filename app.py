@@ -324,16 +324,16 @@ def performance_metrics(r, rb, rf, periods=PERIODS_PER_YEAR, nw_lags=NW_LAGS):
     rolling_12m = (1 + r).rolling(12).apply(np.prod, raw=True) - 1
 
     return pd.Series({
-        "Annualized average return": ann_mean,
+        "Annualised average return": ann_mean,
         "CAGR (geometric)": cagr,
-        "Annualized volatility": vol,
+        "Annualised volatility": vol,
         "Sharpe ratio": sharpe,
-        "Alpha (annualized)": alpha_m * periods,
+        "Alpha (annualised)": alpha_m * periods,
         "Alpha t-stat (Newey-West)": alpha_t,
         "Alpha p-value": alpha_p,
-        "Beta (monthly, not annualized)": beta,
+        "Beta (monthly, not annualised)": beta,
         "R-squared": ols.rsquared,
-        "Tracking error (annualized)": te,
+        "Tracking error (annualised)": te,
         "Information ratio": ir,
         "Maximum drawdown": dd.min(),
         "Worst 12-month return": rolling_12m.min(),
@@ -385,13 +385,13 @@ def metrics_table(series, benchmark, rf):
     })
     # Not meaningful for the benchmark against itself
     table.loc[["Alpha t-stat (Newey-West)", "Alpha p-value",
-               "Tracking error (annualized)", "Information ratio"], "MSCI World"] = np.nan
+               "Tracking error (annualised)", "Information ratio"], "MSCI World"] = np.nan
     return table
 
 
 PERCENT_ROWS = [
-    "Annualized average return", "CAGR (geometric)", "Annualized volatility",
-    "Alpha (annualized)", "Tracking error (annualized)", "Maximum drawdown",
+    "Annualised average return", "CAGR (geometric)", "Annualised volatility",
+    "Alpha (annualised)", "Tracking error (annualised)", "Maximum drawdown",
     "Worst 12-month return", "Best month", "Worst month",
 ]
 
@@ -438,23 +438,23 @@ def interpret(own, bench, name):
     ir_text = (
         "n.a." if pd.isna(ir) else
         f"{ir:.2f}: the portfolio {'beat' if ir > 0 else 'lagged'} the MSCI World "
-        f"on average, with a tracking error of {p(own['Tracking error (annualized)'])}"
+        f"on average, with a tracking error of {p(own['Tracking error (annualised)'])}"
     )
     return "\n".join([
         f"**{name}** against the MSCI World, over the selected period:",
         f"- **Return:** {p(own['CAGR (geometric)'])} per year compounded "
-        f"(arithmetic average {p(own['Annualized average return'])}), "
+        f"(arithmetic average {p(own['Annualised average return'])}), "
         f"{compare('CAGR (geometric)')} the benchmark's {p(bench['CAGR (geometric)'])}.",
-        f"- **Volatility:** {p(own['Annualized volatility'])}, "
-        f"{compare('Annualized volatility')} the benchmark's "
-        f"{p(bench['Annualized volatility'])}. It measures how much returns vary.",
+        f"- **Volatility:** {p(own['Annualised volatility'])}, "
+        f"{compare('Annualised volatility')} the benchmark's "
+        f"{p(bench['Annualised volatility'])}. It measures how much returns vary.",
         f"- **Sharpe ratio:** {own['Sharpe ratio']:.2f} "
         f"({compare('Sharpe ratio', 'above', 'below')} {bench['Sharpe ratio']:.2f}). "
         "Excess return earned per unit of total risk.",
-        f"- **Beta:** {own['Beta (monthly, not annualized)']:.2f}. For a 1% move in the "
+        f"- **Beta:** {own['Beta (monthly, not annualised)']:.2f}. For a 1% move in the "
         "benchmark's excess return, the portfolio's moved on average by about "
-        f"{own['Beta (monthly, not annualized)']:.2f}%.",
-        f"- **Alpha:** {p(own['Alpha (annualized)'])} per year after adjusting for beta, "
+        f"{own['Beta (monthly, not annualised)']:.2f}%.",
+        f"- **Alpha:** {p(own['Alpha (annualised)'])} per year after adjusting for beta, "
         f"{alpha_text}.",
         f"- **Information ratio:** {ir_text}.",
         f"- **Maximum drawdown:** {p(own['Maximum drawdown'])} from a previous peak "
@@ -642,7 +642,7 @@ def main():
     own, bench = table[main_name], table["MSCI World"]
     headline = [
         ("CAGR", "CAGR (geometric)", True, "normal"),
-        ("Volatility", "Annualized volatility", True, "inverse"),
+        ("Volatility", "Annualised volatility", True, "inverse"),
         ("Sharpe ratio", "Sharpe ratio", False, "normal"),
         ("Maximum drawdown", "Maximum drawdown", True, "normal"),
     ]
@@ -682,7 +682,7 @@ def main():
         st.dataframe(format_table(table), width="stretch",
                      height=35 * (len(table) + 1) + 3)
         st.caption("Alpha, beta, tracking error and information ratio are measured "
-                   "against the MSCI World. Beta is not annualized.")
+                   "against the MSCI World. Beta is not annualised.")
         st.markdown(interpret(own, bench, main_name))
         st.download_button(
             "Download the measures (CSV)",
